@@ -1,39 +1,20 @@
-<!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Converter</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-
-  <body>
-    <h1>Currency Converter</h1>
-
-    <div>
-      <input id="amount" type="number" step="0.01" value="1" />
-
-      <select id="from">
-        <option value="USD">USD</option>
-        <option value="EUR">EUR</option>
-        <option value="UAH">UAH</option>
-        <option value="CNY">CNY</option>
-      </select>
-
-      <select id="to">
-        <option value="EUR">EUR</option>
-        <option value="USD">USD</option>
-        <option value="UAH">UAH</option>
-        <option value="CNY">CNY</option>
-      </select>
-
-      <button id="swap" type="button">swap</button>
-      <button id="convert" type="button">convert</button>
-    </div>
-
-    <h2 id="result">—</h2>
-    <div id="info">…</div>
-
-    <script src="script.js"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h1>weclcome</h1>
+    <a href="/users">click here to see all the users</a>
+    <form action="/join">
+        <label for="v_name">your name</label>
+        <input type="text" name="v_name" id="v_name">
+        <label for="rating">what would you rate this out of 5?</label>
+        <input type="range" name="rating" min="1" max="5">
+        <input type="submit">
+    </form>
+</body>
 </html>

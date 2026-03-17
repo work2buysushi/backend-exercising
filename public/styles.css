@@ -1,4 +1,27 @@
-body {
-  background-color: black;
-  color: #2f7cff;
+body{
+    margin: 0;
+    background-color: black;
+    color: aquamarine;
+    font-weight: 400;
+    font-family: 'Lucida Sans';
+    text-align: center;
+}
+
+a{
+    margin: auto;
+}
+
+form{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 50vh;
+    height: 50vh;
+    margin: auto;
+    border: 2px solid aqua;
+    background-color: rgb(80, 80, 80);
+    color: khaki;
+}
+input{
+    display: block;
 }
