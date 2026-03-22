@@ -1,35 +1,72 @@
-const express = require("express");
-const app = express();
-const PORT = 3000;
+const express = require("express")
+const path = require("path")
+const mysql = require("mysql2/promise")
+const dotenv = require("dotenv")
 
-app.use(express.static("public"));
+dotenv.config()
 
-app.get("/rates", async (req, res) => {
-  const allowed = new Set(["USD", "EUR", "UAH", "CNY"]);
-  const base = String(req.query.base || "USD").toUpperCase();
-  const safeBase = allowed.has(base) ? base : "USD";
+const port = 3000
+const app = express()
 
-  try {
-    const url = `https://open.er-api.com/v6/latest/${encodeURIComponent(safeBase)}`;
-    const r = await fetch(url);
-    const data = await r.json();
-
-    res.json({
-      base: safeBase,
-      rates: {
-        USD: data.rates?.USD,
-        EUR: data.rates?.EUR,
-        UAH: data.rates?.UAH,
-        CNY: data.rates?.CNY,
-      },
-      updated: data.time_last_update_unix,
-    });
-  } catch {
-    res.status(500).json({ error: "Failed to fetch rates" });
-  }
+const db = mysql.createPool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME
 });
 
-app.listen(PORT, () =>
-     console.log(`http://localhost:${PORT}`
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
-     ));
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.get("/",  (req,res)=>{
+    res.sendFile(path.join(__dirname, "public", "index.html"))
+})
+
+app.post("/register", async (req, res) => {
+  const username = req.body.uname.trim();
+  const password = req.body.password;
+
+  const [existingUser] = await db.execute(
+    "SELECT id FROM login WHERE login_name = ? LIMIT 1",
+    [username]
+  );
+
+  if (existingUser.length > 0) {
+    return res.redirect("/login.html");
+  }
+
+  await db.execute(
+    "INSERT INTO login (login_name, password_hash) VALUES (?, ?)",
+    [username, password]
+  );
+
+  return res.redirect("/login.html");
+});
+
+app.post("/login", async (req, res) => {
+  const username = req.body.uname.trim();
+  const password = req.body.password;
+
+  const [rows] = await db.execute(
+    "SELECT id, login_name, password_hash FROM login WHERE login_name = ? LIMIT 1",
+    [username]
+  );
+
+  if (rows.length === 0) {
+    return res.send("Invalid username or password.");
+  }
+
+  const user = rows[0];
+
+  if (user.password_hash !== password) {
+    return res.send("Invalid username or password.");
+  }
+
+  return res.send(`Login successful. Welcome, ${user.login_name}!`);
+});
+
+app.listen(port, () => {
+  console.log(`Server running at http://localhost:${port}`);
+});
